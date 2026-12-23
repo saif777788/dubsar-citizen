@@ -5457,10 +5457,43 @@ const g1=find('الصحة والتعليم'),g3=find('المركبات');
 if(g1&&g1.nextElementSibling)g1.nextElementSibling.appendChild(tile('📊','نتائج وزارة التربية','المراحل الثلاث والاعتراضات','openExamResultsFromMinistry()'));
 if(g3&&g3.nextElementSibling)g3.nextElementSibling.appendChild(tile('⚖️','بوابة المحاكم الموحدة','كل أنواع المحاكم في بوابة واحدة','openCourtsPortalFromMinistry()'));
 // rename the heading of the Education group for clarity
-if(g1)g1.textContent='الصحة والتعليم (وزارة الصحة · وزارة التربية · التعليم العالي)';
+
 const sh=cc.querySelector('h3');if(sh)sh.textContent='بوابة المحاكم الموحدة';
 const sh2=sc.querySelector('h3');if(sh2)sh2.textContent='وزارة التربية — نتائج المراحل الوزارية الثلاث والاعتراضات';
 }catch(e){console.error('addon27',e)}})();
+</script>
+
+<script>
+/* DUBSAR-ADDON28: booking only via ministry directory; services tiles regrouped; school results only inside Education ministry */
+(function(){try{
+const $=id=>document.getElementById(id);
+const svc=$('servicesCard'),scr=$('screen-citizen'),st=$('dbxStash');
+if(!svc||!st||!window.dbxPanel)return;
+// 1) services tiles regrouped logically
+const tiles={};svc.querySelectorAll('.dbx-tile').forEach(t=>{const b=t.querySelector('b');if(b)tiles[b.textContent.trim()]=t;});
+if(tiles['نتائج وزارة التربية'])tiles['نتائج وزارة التربية'].remove();
+const GR=[['🩺 الصحة والتعليم',['صحتي','جامعتي','المدارس']],['💼 العمل والمعيشة',['وظيفتي','تقاعدي','تمويني']],['⚖️ العدل والمرور والسفر',['مروري','توثيقي','عقاري','بوابة المحاكم الموحدة','رحلتي']],['💳 الحجز والدفع والأجهزة',['الحجز الذهبي','الدفع النقدي','نقل الجهاز','مستحقاتي']]];
+const old=[...svc.children];const h3=svc.querySelector('h3'),sub=h3&&h3.nextElementSibling;
+const gold=[...svc.querySelectorAll('button.btn')].find(b=>/تذاكري/.test(b.textContent));
+svc.querySelectorAll('.dbx-gh').forEach(e=>e.nextElementSibling&&e.nextElementSibling.remove());svc.querySelectorAll('.dbx-gh').forEach(e=>e.remove());
+GR.forEach(([h,names])=>{const d=document.createElement('div');d.className='dbx-gh';d.textContent=h;const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat('+(names.length%3===0||names.length===5?3:2)+',1fr);gap:8px';names.forEach(n=>{if(tiles[n])g.appendChild(tiles[n]);});if(gold){svc.insertBefore(d,gold);svc.insertBefore(g,gold);}else{svc.appendChild(d);svc.appendChild(g);}});
+// 2) booking card: leaves Services, opens from ministry sheet only
+function stash(){const c=$('dbxGwBook');if(!c)return false;delete c.dataset.dbxg;c.classList.remove('dbx-hide');if(c.parentNode!==st&&c.parentNode.id!=='dbxPB')st.appendChild(c);const p=c.querySelector('.hd p');if(p)p.textContent='اختر الدائرة ونوع المراجعة والموعد. الحجز من تطبيقك فقط، ثم رمز حضور تعطيه للموظف وأنت حاضر.';return true;}
+let n=0;const iv=setInterval(()=>{if(stash()||++n>40)clearInterval(iv);},300);
+window.dbxBook=function(mi,di){stash();const c=$('dbxGwBook');if(!c)return;
+ dbxPanel.open(c,'📅 حجز موعد — '+(ministerialProfiles[mi]?ministerialProfiles[mi].name:''));
+ const sm=$('gwM'),sd=$('gwD');if(sm&&mi!=null){sm.value=mi;sm.onchange&&sm.onchange();if(sd&&di!=null)sd.value=di;}
+ const m=$('gwMsg');if(m)m.innerHTML='';};
+// 3) ministry sheet gets the booking button
+const o=window.openMinistryDepartments;
+window.openMinistryDepartments=function(m){o.apply(this,arguments);try{const i=ministerialProfiles.findIndex(p=>p.name===m.name);const body=$('sheetBody');if(body&&i>-1){const d=document.createElement('div');d.style.margin='10px 0 0';d.innerHTML='<button type="button" class="btn btn-navy" style="width:100%" onclick="dbxBook('+i+')">📅 احجز موعد في '+m.name+'</button>';body.appendChild(d);}}catch(e){}};
+// 4) assistant "احجز" now opens the booking panel
+if(window.dbxAskAll)window.dbxAskAll.pick=function(m,d){dbxBook(m,d);};
+const grids=[...svc.querySelectorAll('.dbx-gh')].map(h=>h.nextElementSibling);
+const relayout=()=>{const all={};svc.querySelectorAll('.dbx-tile').forEach(t=>{const b=t.querySelector('b');if(b)all[b.textContent.trim()]=t;});GR.forEach(([h,names],gi)=>{const g=grids[gi];if(!g)return;names.forEach(nm=>{const t=all[nm];if(t&&t.parentNode!==g)g.appendChild(t);else if(t)g.appendChild(t);});});};
+let r=0;const rv=setInterval(()=>{relayout();if(++r>40)clearInterval(rv);},500);
+// school tile also gone from tiles map; keep heading cleanup
+}catch(e){console.error('addon28',e)}})();
 </script>
 
 </body>
