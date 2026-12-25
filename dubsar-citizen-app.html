@@ -5530,5 +5530,39 @@ setTimeout(poll,800);
 }catch(e){console.error('addon31',e)}})();
 </script>
 
+<script>
+/* DUBSAR-ADDON32: citizen data-access transparency. Every lookup of the citizen by any department is logged; citizen is notified with the reason; can confirm or report. Demo (same phone/browser). */
+(function(){try{
+const $=id=>document.getElementById(id),scr=$('screen-citizen');if(!scr)return;
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dg=s=>String(s||'').replace(/\D/g,''),myPh=()=>{const p=L('dbx_phone',{num:'0780 123 4567'});return dg(p&&p.num?p.num:'07801234567')};
+const vis=()=>L('dbx_acc',[]).filter(a=>dg(a.ph)===myPh()&&a.nf<=Date.now());
+const st=document.createElement('style');st.textContent=`#dbxAccC .ac{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0;background:#fff;font-size:12px}#dbxAccC .ac.n{border-color:#fcd34d;background:#fffbeb}#dbxAccC button{border:0;border-radius:10px;padding:8px 11px;font-family:inherit;font-weight:800;font-size:11.5px;cursor:pointer;margin-top:7px;margin-left:6px}`;document.head.appendChild(st);
+let box=null;
+function ensure(){const ap=$('dbxAppsCard');if(!ap)return null;if(box&&box.isConnected)return box;box=document.createElement('div');box.id='dbxAccC';const w=$('dbxWBc'),g=$('dbxGwCard');(w||g)?(w||g).after(box):ap.insertBefore(box,ap.firstChild);return box;}
+function render(){const b=ensure();if(!b)return;const a=vis().slice().reverse(),seen=L('dbx_acc_seen',{});
+ const nw=a.filter(x=>!x.ack&&!x.sus&&!x.exp).length;
+ b.innerHTML=`<div style="font-weight:900;font-size:13px;margin:12px 0 4px">🛡️ من اطّلع على بياناتي <small style="color:#64748b">(${a.length})${nw?` · <span style="color:#b45309">${nw} بانتظار ردّك</span>`:''}</small></div><div style="font-size:10.8px;color:#64748b;margin-bottom:4px">كل مرة تبحث دائرة عن اسمك أو بياناتك، يصلك إشعار بالسبب. إذا لم تعرف السبب، اضغط «لم أطلب شيئاً» ليُحال البلاغ إلى الرقابة.</div>`+
+ (a.length?a.map(x=>`<div class="ac${!x.ack&&!x.sus&&!x.exp?' n':''}"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.mn)}</b><small style="color:#64748b">${new Date(x.t).toLocaleString('ar-IQ')}</small></div><div style="color:#475569">${esc(x.dn)}</div>
+ <div style="margin-top:4px"><b>السبب:</b> ${esc(x.rl)} — ${esc(x.dt)}${x.ow?`<br><b>رقم الأمر:</b> ${esc(x.ow)}`:''}</div>
+ ${x.sus?'<div style="margin-top:6px;color:#991b1b;font-weight:800">🚩 أبلغتَ عن هذا الاستعلام. أُحيل للرقابة.</div>':x.ack?'<div style="margin-top:6px;color:#166534;font-weight:800">✔ أكّدتَ معرفتك بالسبب.</div>':x.exp?'<div style="margin-top:6px;color:#475569">متوقع: لديك معاملة مفتوحة في هذه الدائرة.</div>':`<button style="background:#dcfce7;color:#166534" onclick="dbxAcc.ack('${x.id}')">✔ أعرف السبب</button><button style="background:#fee2e2;color:#991b1b" onclick="dbxAcc.sus('${x.id}')">🚩 لم أطلب شيئاً — أبلغ</button>`}</div>`).join(''):'<div style="font-size:11.5px;color:#64748b;padding:6px 0">لم يطّلع أحد على بياناتك.</div>');}
+function toast(t){let e=$('dbxAccT');if(!e){e=document.createElement('div');e.id='dbxAccT';e.style.cssText='position:fixed;top:12px;left:50%;transform:translate(-50%,-160%);z-index:9996;max-width:400px;width:calc(100% - 24px);background:#3b0a0a;color:#fff;border:1px solid #f59e0b;border-radius:16px;padding:11px 13px;font-size:12px;line-height:1.7;box-shadow:0 12px 28px rgba(0,0,0,.4);transition:transform .45s;cursor:pointer';e.onclick=()=>{e.style.transform='translate(-50%,-160%)'};document.body.appendChild(e);}
+ e.innerHTML=t;requestAnimationFrame(()=>e.style.transform='translate(-50%,0)');clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.transform='translate(-50%,-160%)',9000);}
+function poll(){const a=vis(),sn=L('dbx_acc_seen',null);if(sn===null){const m={};a.forEach(x=>m[x.id]=1);S('dbx_acc_seen',m);render();return;}
+ const act=scr.classList.contains('active');let nn=null;a.forEach(x=>{if(!sn[x.id]&&act){sn[x.id]=1;if(!x.exp)nn=x;}});
+ if(nn){S('dbx_acc_seen',sn);toast('🛡️ <b>جرى الاطلاع على بياناتك</b><br>'+esc(nn.mn)+' — '+esc(nn.dn)+'<br>السبب: '+esc(nn.rl)+'. افتح «أدواتي ← معاملاتي» للرد.');}
+ render();}
+window.dbxAcc={ack(id){const a=L('dbx_acc',[]),x=a.find(z=>z.id===id);if(x){x.ack=1;S('dbx_acc',a);}render();},sus(id){const a=L('dbx_acc',[]),x=a.find(z=>z.id===id);if(x){x.sus=1;S('dbx_acc',a);}render();}};
+setInterval(poll,1500);window.addEventListener('storage',poll);setTimeout(poll,900);
+const sr=window.switchRole;window.switchRole=function(role){const r=sr.apply(this,arguments);if(role==='citizen')setTimeout(poll,200);return r;};
+/* command center: oversight card */
+function cmCard(){const c=$('dbxCmd');if(!c||c.classList.contains('pm-off')||!/خريطة حرارية/.test(c.innerText)||$('cmAcc'))return;const a=L('dbx_acc',[]);if(!a.length&&!1){}
+ const by={};a.forEach(x=>by[x.mn+' — '+x.dn]=(by[x.mn+' — '+x.dn]||0)+1);const top=Object.entries(by).sort((p,q)=>q[1]-p[1]).slice(0,3),sus=a.filter(x=>x.sus).length,dl=a.filter(x=>x.nf>Date.now()).length,hi=Object.values(by).filter(v=>v>10).length;
+ const d=document.createElement('div');d.className='pmc';d.id='cmAcc';d.innerHTML=`<h4>🛡️ حماية بيانات المواطنين</h4><div class="cm-row"><em>استعلامات عن مواطنين</em><b>${a.length}</b></div><div class="cm-row"><em>بلاغات المواطنين «لم أطلب شيئاً»</em><b style="color:${sus?'#dc2626':'#059669'}">${sus}</b></div><div class="cm-row"><em>إشعارات مؤجّلة بأمر موثّق</em><b>${dl}</b></div><div class="cm-row"><em>دوائر بنمط استعلام مرتفع (أكثر من 10)</em><b style="color:${hi?'#dc2626':'#059669'}">${hi}</b></div>${top.length?'<div style="font-size:10.5px;color:#64748b;margin-top:6px">الأكثر استعلاماً: '+top.map(t=>esc(t[0])+' ('+t[1]+')').join('، ')+'</div>':''}`;c.appendChild(d);}
+new MutationObserver(cmCard).observe(document.body,{childList:true,subtree:true,attributes:false});setInterval(cmCard,1500);
+}catch(e){console.error('addon32',e)}})();
+</script>
+
 </body>
 </html>
