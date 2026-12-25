@@ -5496,5 +5496,39 @@ let r=0;const rv=setInterval(()=>{relayout();if(++r>40)clearInterval(rv);},500);
 }catch(e){console.error('addon28',e)}})();
 </script>
 
+<script>
+/* DUBSAR-ADDON31: citizen sees department-workbench records (matched by phone) + stage notifications. Demo: same phone/browser. */
+(function(){try{
+const $=id=>document.getElementById(id),scr=$('screen-citizen');if(!scr)return;
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dg=s=>String(s||'').replace(/\D/g,'');
+const myPh=()=>{const p=L('dbx_phone',{ok:true,num:'0780 123 4567'});return dg(p&&p.num?p.num:'07801234567')};
+const mineR=()=>(L('dbx_wb',{recs:[]}).recs||[]).filter(r=>r.cit&&dg(r.v&&r.v.ph)===myPh());
+const SEEN='dbx_wb_seen';
+const st=document.createElement('style');st.textContent=`#dbxWBc .rc{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0;background:#fff;font-size:12px}#dbxWBc .rp{display:flex;gap:3px;margin:7px 0}#dbxWBc .rp i{flex:1;height:6px;border-radius:4px;background:#e2e8f0}#dbxWBc .rp i.d{background:#059669}#dbxWBc .rp i.c{background:#d4af37}#dbxWBc .rt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800}#dbxWBc .rh{font-size:10.5px;color:#64748b;margin-top:5px;border-top:1px dashed #e2e8f0;padding-top:5px}
+#dbxWBt{position:fixed;top:12px;left:50%;transform:translate(-50%,-150%);z-index:9995;max-width:400px;width:calc(100% - 24px);background:#071120;color:#fff;border:1px solid #d4af37;border-radius:16px;padding:11px 13px;font-size:12px;line-height:1.7;box-shadow:0 12px 28px rgba(0,0,0,.4);transition:transform .45s;cursor:pointer}#dbxWBt.on{transform:translate(-50%,0)}`;document.head.appendChild(st);
+let box=null;
+function ensure(){const ap=$('dbxAppsCard');if(!ap)return null;if(box&&box.isConnected)return box;box=document.createElement('div');box.id='dbxWBc';const g=$('dbxGwCard');if(g)g.after(box);else ap.insertBefore(box,ap.firstChild);return box;}
+function render(){const b=ensure();if(!b)return;const rs=mineR().slice().reverse();
+ b.innerHTML=`<div style="font-weight:900;font-size:13px;margin:12px 0 4px">📑 معاملاتي في الدوائر الأخرى <small style="color:#64748b">(${rs.length})</small></div>`+(rs.length?rs.map(r=>{const sn=r.sn||['استلام','معالجة','إنجاز'],fin=r.done&&!r.rej;
+  const tag=r.rej?['مرفوضة','#fee2e2','#991b1b']:r.done?['مكتملة','#dcfce7','#166534']:[sn[r.s]||'قيد المعالجة','#fef3c7','#92400e'];
+  return `<div class="rc"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(r.id)} — ${esc(r.mt||'معاملة')}</b><span class="rt" style="background:${tag[1]};color:${tag[2]}">${esc(tag[0])}</span></div>
+  <div style="color:#475569;margin-top:2px">${esc(r.mn||'')} · ${esc(r.dn||'')}</div><div class="rp">${sn.map((s,i)=>`<i class="${r.done&&!r.rej||i<r.s?'d':i===r.s&&!r.done?'c':''}"></i>`).join('')}</div>
+  ${fin?'<div style="background:#ecfdf5;color:#065f46;border-radius:10px;padding:6px 8px;font-weight:800">✔ معاملتك جاهزة، راجع الدائرة للاستلام وبحوزتك الهوية.</div>':''}
+  <div class="rh">${(r.h||[]).slice(-3).map(h=>'• '+new Date(h[0]).toLocaleString('ar-IQ')+' — '+esc(h[1])).join('<br>')}</div></div>`}).join(''):'<div style="font-size:11.5px;color:#64748b;padding:6px 0">لا توجد معاملات مسجّلة برقم هاتفك في الدوائر.</div>');}
+function toast(t){let e=$('dbxWBt');if(!e){e=document.createElement('div');e.id='dbxWBt';e.onclick=()=>e.classList.remove('on');document.body.appendChild(e);}e.innerHTML='🔔 '+t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),7000);}
+function poll(){const rs=mineR(),sn=L(SEEN,null);
+ if(sn===null){const m={};rs.forEach(r=>m[r.id]=(r.h||[]).length);S(SEEN,m);render();return;}
+ const act=scr.classList.contains('active');let ch=0,last='';
+ rs.forEach(r=>{const n=(r.h||[]).length;if(sn[r.id]==null){sn[r.id]=0;}if(n>sn[r.id]){if(act){last=r.id+': '+r.h[n-1][1];sn[r.id]=n;ch++;}}});
+ if(ch){S(SEEN,sn);toast(last);}
+ render();}
+setInterval(poll,1500);window.addEventListener('storage',poll);
+const sr=window.switchRole;window.switchRole=function(role){const r=sr.apply(this,arguments);if(role==='citizen')setTimeout(poll,200);return r;};
+setTimeout(poll,800);
+}catch(e){console.error('addon31',e)}})();
+</script>
+
 </body>
 </html>
