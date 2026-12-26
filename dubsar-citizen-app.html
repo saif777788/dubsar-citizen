@@ -5514,7 +5514,7 @@ function render(){const b=ensure();if(!b)return;const rs=mineR().slice().reverse
  b.innerHTML=`<div style="font-weight:900;font-size:13px;margin:12px 0 4px">📑 معاملاتي في الدوائر الأخرى <small style="color:#64748b">(${rs.length})</small></div>`+(rs.length?rs.map(r=>{const sn=r.sn||['استلام','معالجة','إنجاز'],fin=r.done&&!r.rej;
   const tag=r.rej?['مرفوضة','#fee2e2','#991b1b']:r.done?['مكتملة','#dcfce7','#166534']:[sn[r.s]||'قيد المعالجة','#fef3c7','#92400e'];
   return `<div class="rc"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(r.id)} — ${esc(r.mt||'معاملة')}</b><span class="rt" style="background:${tag[1]};color:${tag[2]}">${esc(tag[0])}</span></div>
-  <div style="color:#475569;margin-top:2px">${esc(r.mn||'')} · ${esc(r.dn||'')}</div><div class="rp">${sn.map((s,i)=>`<i class="${r.done&&!r.rej||i<r.s?'d':i===r.s&&!r.done?'c':''}"></i>`).join('')}</div>
+  <div style="color:#475569;margin-top:2px">${esc(r.mn||'')} · ${esc(r.dn||'')}</div><div class="rp">${sn.map((s,i)=>`<i class="${r.done&&!r.rej||i<r.s?'d':i===r.s&&!r.done?'c':''}"></i>`).join('')}</div>${window.dbxXRCit?dbxXRCit(r.id):''}
   ${fin?'<div style="background:#ecfdf5;color:#065f46;border-radius:10px;padding:6px 8px;font-weight:800">✔ معاملتك جاهزة، راجع الدائرة للاستلام وبحوزتك الهوية.</div>':''}
   <div class="rh">${(r.h||[]).slice(-3).map(h=>'• '+new Date(h[0]).toLocaleString('ar-IQ')+' — '+esc(h[1])).join('<br>')}</div></div>`}).join(''):'<div style="font-size:11.5px;color:#64748b;padding:6px 0">لا توجد معاملات مسجّلة برقم هاتفك في الدوائر.</div>');}
 function toast(t){let e=$('dbxWBt');if(!e){e=document.createElement('div');e.id='dbxWBt';e.onclick=()=>e.classList.remove('on');document.body.appendChild(e);}e.innerHTML='🔔 '+t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),7000);}
@@ -5562,6 +5562,163 @@ function cmCard(){const c=$('dbxCmd');if(!c||c.classList.contains('pm-off')||!/�
  const d=document.createElement('div');d.className='pmc';d.id='cmAcc';d.innerHTML=`<h4>🛡️ حماية بيانات المواطنين</h4><div class="cm-row"><em>استعلامات عن مواطنين</em><b>${a.length}</b></div><div class="cm-row"><em>بلاغات المواطنين «لم أطلب شيئاً»</em><b style="color:${sus?'#dc2626':'#059669'}">${sus}</b></div><div class="cm-row"><em>إشعارات مؤجّلة بأمر موثّق</em><b>${dl}</b></div><div class="cm-row"><em>دوائر بنمط استعلام مرتفع (أكثر من 10)</em><b style="color:${hi?'#dc2626':'#059669'}">${hi}</b></div>${top.length?'<div style="font-size:10.5px;color:#64748b;margin-top:6px">الأكثر استعلاماً: '+top.map(t=>esc(t[0])+' ('+t[1]+')').join('، ')+'</div>':''}`;c.appendChild(d);}
 new MutationObserver(cmCard).observe(document.body,{childList:true,subtree:true,attributes:false});setInterval(cmCard,1500);
 }catch(e){console.error('addon32',e)}})();
+</script>
+
+<script>
+/* DUBSAR-ADDON39: "Services from home" — remote submission, document review, payment (simulated), digital document with a real QR + verification. DEMO. */
+(function(){try{
+const $=id=>document.getElementById(id),PR=ministerialProfiles,scr=$('screen-citizen');if(!scr||!window.dbxPanel)return;
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=n=>Math.round(n).toLocaleString('en-US'),dg=s=>String(s||'').replace(/\D/g,'');
+const fmt=t=>new Date(t).toLocaleString('ar-IQ',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const myPh=()=>{const p=L('dbx_phone',{ok:true,num:'0780 123 4567'});return{ok:p?p.ok!==false:true,n:dg(p&&p.num?p.num:'07801234567')}};
+/* ---------- minimal QR encoder (byte mode, EC level L, versions 1-5, mask 0) ---------- */
+function qr(text){const data=[...new TextEncoder().encode(text)],cap=[17,32,53,78,106],dcw=[19,34,55,80,108],ecn=[7,10,15,20,26];let v=0;while(v<5&&data.length>cap[v])v++;if(v>=5)return null;v++;const D=dcw[v-1],E=ecn[v-1],size=17+4*v;
+ const bits=[];const pu=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1)};pu(4,4);pu(data.length,8);data.forEach(b=>pu(b,8));for(let i=0;i<4&&bits.length<D*8;i++)bits.push(0);while(bits.length%8)bits.push(0);const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b*2+bits[i+j];cw.push(b)}for(let k=0;cw.length<D;k++)cw.push(k%2?0x11:0xEC);
+ const exp=new Array(512),lg=new Array(256);let x=1;for(let i=0;i<255;i++){exp[i]=x;lg[x]=i;x<<=1;if(x&256)x^=0x11d;}for(let i=255;i<512;i++)exp[i]=exp[i-255];const mul=(a,b)=>a&&b?exp[lg[a]+lg[b]]:0;
+ let g=[1];for(let i=0;i<E;i++){const n=new Array(g.length+1).fill(0);g.forEach((c,j)=>{n[j]^=c;n[j+1]^=mul(c,exp[i])});g=n;}
+ const rem=new Array(E).fill(0);cw.forEach(b=>{const f=b^rem.shift();rem.push(0);if(f)for(let j=0;j<E;j++)rem[j]^=mul(g[j+1],f);});const all=cw.concat(rem);
+ const m=[...Array(size)].map(()=>Array(size).fill(0)),fn=[...Array(size)].map(()=>Array(size).fill(false));const set=(xx,yy,d)=>{m[yy][xx]=d?1:0;fn[yy][xx]=true};
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+ const fnd=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const xx=cx+dx,yy=cy+dy;if(xx<0||yy<0||xx>=size||yy>=size)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(xx,yy,d!==2&&d!==4);}};fnd(3,3);fnd(size-4,3);fnd(3,size-4);
+ const ap={2:[6,18],3:[6,22],4:[6,26],5:[6,30]}[v]||[];ap.forEach(a=>ap.forEach(b=>{if((a===6&&b===6)||(a===6&&b===ap[1])||(a===ap[1]&&b===6))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}));
+ const fb=(()=>{const d=(1<<3)|0;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);return((d<<10)|r)^0x5412;})(),gb=(b,i)=>(b>>>i)&1;
+ for(let i=0;i<=5;i++)set(8,i,gb(fb,i));set(8,7,gb(fb,6));set(8,8,gb(fb,7));set(7,8,gb(fb,8));for(let i=9;i<15;i++)set(14-i,8,gb(fb,i));
+ for(let i=0;i<8;i++)set(size-1-i,8,gb(fb,i));for(let i=8;i<15;i++)set(8,size-15+i,gb(fb,i));set(8,size-8,true);
+ let k=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const xx=right-j,up=((right+1)&2)===0,yy=up?size-1-vert:vert;if(!fn[yy][xx]&&k<all.length*8){m[yy][xx]=gb(all[k>>>3],7-(k&7));k++;}}}
+ for(let yy=0;yy<size;yy++)for(let xx=0;xx<size;xx++)if(!fn[yy][xx]&&(xx+yy)%2===0)m[yy][xx]^=1;return m;}
+function qrSvg(text,px){const m=qr(text);if(!m)return '';const q=4,n=m.length+q*2;let r='';m.forEach((row,y)=>row.forEach((c,x)=>{if(c)r+=`<rect x="${x+q}" y="${y+q}" width="1" height="1"/>`}));return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px||150}" height="${px||150}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><g fill="#071120">${r}</g></svg>`;}
+window.dbxQR={qr,svg:qrSvg};
+/* ---------- catalog ---------- */
+const CL={A:['🟢','كاملة عن بعد','#dcfce7','#166534'],B:['🟡','عن بعد + زيارة واحدة','#fef3c7','#92400e'],C:['🔴','حضورية فقط','#fee2e2','#991b1b']};
+const ID='الهوية الوطنية',PH='صورة شخصية حديثة',RS0=[
+ [0,0,'بدل فاقد/تالف للهوية الوطنية','B',5000,[PH,'تأييد السكن','بلاغ فقدان أو الهوية التالفة'],'هوية جديدة (بعد البصمة)'],
+ [0,1,'تجديد إجازة السوق','B',15000,['الإجازة السابقة','تقرير الفحص الطبي',PH],'إجازة سوق'],
+ [0,0,'شهادة عدم محكومية','A',3000,[ID],'شهادة عدم محكومية'],
+ [1,1,'إخراج قيد عقاري','A',5000,['رقم العقار وسند الملكية',ID],'قيد عقاري'],
+ [1,0,'استعلام وتبليغ قضائي رقمي','A',0,[ID,'رقم الدعوى'],'كتاب استعلام قضائي'],
+ [1,2,'وكالة عامة','C',0,[],''],
+ [2,2,'شهادة صحية للعمل','B',7000,[ID,PH,'نتيجة الفحوص المخبرية'],'شهادة صحية'],
+ [2,0,'تقرير طبي معتمد','A',4000,[ID,'التقرير من المستشفى'],'تقرير طبي معتمد'],
+ [3,0,'تصديق شهادة دراسية','A',2000,['الشهادة الأصلية (صورة)',ID],'شهادة مصدّقة'],
+ [3,1,'اعتراض على نتيجة وزارية','A',10000,[ID,'استمارة النتيجة'],'قرار لجنة الاعتراضات'],
+ [4,1,'تصديق شهادة جامعية','A',10000,['الشهادة (صورة)',ID,'وصل الرسوم'],'شهادة جامعية مصدّقة'],
+ [4,0,'تقديم طلب قبول/نقل','A',0,[ID,'شهادة الإعدادية'],'إشعار قبول'],
+ [5,0,'إثبات حياة المتقاعد','B',0,['الهوية','رقم الراتب التقاعدي'],'إثبات حياة'],
+ [5,2,'شهادة براءة ذمة ضريبية','A',5000,[ID,'رقم الملف الضريبي'],'براءة ذمة'],
+ [6,0,'طلب إعانة الحماية الاجتماعية','B',0,[ID,'بطاقة السكن','كشف الأسرة'],'قرار الإعانة'],
+ [6,2,'شهادة ضمان اجتماعي','A',3000,[ID,'رقم الضمان'],'شهادة ضمان'],
+ [7,0,'استبدال بطاقة تموينية','A',0,[ID,'البطاقة القديمة أو تأييد'],'بطاقة تموينية رقمية'],
+ [7,1,'تسجيل علامة تجارية','A',50000,['نموذج العلامة','هوية صاحب الشأن','وصل الرسوم'],'شهادة تسجيل علامة'],
+ [8,0,'شهادة عدم ممانعة بلدية','B',10000,['سند العقار',ID,'مخطط الموقع'],'شهادة عدم ممانعة'],
+ [8,1,'طلب قطعة أرض سكنية','C',0,[],''],
+ [9,0,'تسجيل مركبة نقل','B',20000,['سند الملكية',ID,'فحص المركبة'],'سنوية مركبة'],
+ [10,0,'إجازة استيراد بذور ومستلزمات زراعية','A',15000,[ID,'فاتورة المورّد','شهادة المنشأ'],'إجازة استيراد'],
+ [11,0,'معاملة مشتركة بين الوزارات','A',0,[ID,'كتاب الطلب'],'قرار الإحالة'],
+ [12,0,'تصديق وثيقة رسمية (خارجية)','A',25000,['الوثيقة','جواز السفر'],'وثيقة مصدّقة'],
+ [12,1,'طلب جواز سفر','B',25000,[ID,PH,'تأييد السكن'],'جواز سفر (بعد البصمة)'],
+ [13,0,'شهادة خدمة عسكرية','A',3000,[ID,'رقم الخدمة'],'شهادة خدمة'],
+ [14,0,'طلب ربط عداد كهرباء','B',50000,['سند العقار',ID,'مخطط الموقع'],'عقد اشتراك'],
+ [14,1,'شكوى انقطاع التيار','A',0,[ID,'عنوان الشكوى'],'إحالة الشكوى'],
+ [15,1,'بطاقة وقود','A',2000,[ID,'سنوية المركبة'],'بطاقة وقود'],
+ [16,0,'طلب خط إنترنت منزلي','B',25000,[ID,'تأييد السكن'],'عقد اشتراك'],
+ [17,0,'إجازة تأسيس صناعية','B',100000,['سند الموقع','هوية المالك','دراسة جدوى'],'إجازة صناعية'],
+ [18,0,'منحة أو مبادرة شبابية','A',0,[ID,'خطة المشروع'],'قرار المنحة'],
+ [19,0,'ترخيص نزل أو فندق','B',75000,['سند الموقع','هوية المالك','مخطط'],'رخصة سياحية'],
+ [20,0,'شكوى تلوث','A',0,[ID,'صور موثقة'],'إحالة الشكوى'],
+ [20,1,'إجازة بيئية لمشروع','B',60000,['دراسة الأثر','هوية صاحب المشروع'],'إجازة بيئية'],
+ [21,1,'شهادة بيانات سكانية','A',3000,[ID],'شهادة بيانات'],
+ [22,1,'طلب منحة عودة','B',0,[ID,'وثيقة النزوح'],'قرار المنحة'],
+ [23,0,'تسجيل براءة اختراع','A',100000,['وصف الاختراع','الرسومات','هوية المخترع'],'شهادة إيداع براءة']
+].map((r,i)=>({id:'S'+(i+1),m:r[0],d:r[1],n:r[2],c:r[3],fee:r[4],docs:r[5],out:r[6]}));
+const SV=id=>RS0.find(s=>s.id===id);
+const K='dbx_rs',DB=()=>L(K,{seq:900,reqs:[]}),SD=d=>S(K,{seq:d.seq,reqs:d.reqs.slice(-300)});
+const SLOTS=['الأحد 9:00 ص','الاثنين 10:00 ص','الثلاثاء 11:00 ص','الأربعاء 9:30 ص'];
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16).toUpperCase().padStart(8,'0')};
+const STN={new:['بانتظار المراجعة','#dbeafe','#1e40af'],needdocs:['مطلوب استكمال النواقص','#fef3c7','#92400e'],review:['عند مدير الدائرة','#e0e7ff','#3730a3'],approved:['معتمد','#dcfce7','#166534'],visit:['بانتظار الزيارة','#fef3c7','#92400e'],issued:['صدرت الوثيقة','#dcfce7','#166534'],rej:['مرفوض','#fee2e2','#991b1b']};
+/* ---------- state & store API ---------- */
+const api=window.dbxRS={svc:RS0,CL,SV,
+ submit(sid,files,deliver){const s=SV(sid),p=myPh(),x=DB(),r={id:'RQ-'+(++x.seq),sid,m:s.m,d:s.d,ph:p.n,nm:'المواطن التجريبي',st:'new',docs:s.docs.map((n,i)=>({n,file:files[i]||'',ok:null,note:''})),fee:s.fee+(deliver?5000:0),deliver:!!deliver,rc:'RC-'+(200000+x.seq),t:Date.now(),h:[[Date.now(),'قُدّم الطلب من تطبيق المواطن وسُدّد الرسم '+M(s.fee+(deliver?5000:0))+' د.ع (محاكاة)']]};x.reqs.push(r);SD(x);return r;},
+ upd(id,fn){const x=DB(),r=x.reqs.find(z=>z.id===id);if(r){fn(r,x);SD(x);}return r;},
+ reup(id,files){api.upd(id,r=>{r.docs.forEach((d,i)=>{if(d.ok===false&&files[i]){d.file=files[i];d.ok=null;d.note='';}});r.st='new';r.h.push([Date.now(),'استكمل المواطن النواقص وأعاد الإرسال']);});},
+ issue(id){return api.upd(id,r=>{const s=SV(r.sid),serial='DBX-'+new Date().getFullYear()+'-'+String(10000+Math.floor(Math.random()*89999));r.doc={serial,code:hash(serial+r.ph+Date.now()).slice(0,6),t:Date.now(),out:s.out,rev:0};r.st='issued';r.h.push([Date.now(),'صدرت الوثيقة الرقمية '+serial]);});},
+ check(serial,code){const q=DB().reqs.find(r=>r.doc&&r.doc.serial===serial.trim().toUpperCase());if(!q)return{ok:0,t:'لا توجد وثيقة بهذا الرقم.'};if(q.doc.code!==code.trim().toUpperCase())return{ok:0,t:'رمز التحقق لا يطابق الرقم. الوثيقة قد تكون مزوّرة.'};if(q.doc.rev)return{ok:0,t:'الوثيقة صحيحة لكنها سُحبت: '+q.doc.rev,rev:1};const s=SV(q.sid);return{ok:1,t:'وثيقة صحيحة وسارية',q,s};}
+};
+/* ---------- citizen panel ---------- */
+const st=document.createElement('style');st.textContent=`#dbxRS .rt{display:flex;gap:6px;margin-bottom:10px}#dbxRS .rt button{flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:11px;padding:8px 4px;font-family:inherit;font-weight:800;font-size:11.5px;cursor:pointer;color:#0f2a4a}#dbxRS .rt button.on{background:#071120;color:#f6e29c;border-color:#071120}
+#dbxRS .rc{border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin:8px 0;background:#fff;font-size:12px}#dbxRS .rb{border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:#071120;color:#f6e29c}#dbxRS .rb.g{background:#047857;color:#fff}#dbxRS .rb.s{background:#e2e8f0;color:#0f2a4a}
+#dbxRS .ch{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}#dbxRS .ch button{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}#dbxRS .ch button.on{background:#047857;color:#fff;border-color:#047857}
+#dbxRS .tg{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800}#dbxRS input[type=text],#dbxRS input:not([type]){width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font-family:inherit;margin:4px 0 8px}
+#dbxRS .dd{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed #e2e8f0}#dbxRS .nt{font-size:11px;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fffbeb;color:#92400e;line-height:1.7}#dbxRS .nt.e{background:#fef2f2;color:#991b1b}#dbxRS .nt.k{background:#ecfdf5;color:#065f46}
+#dbxRS .dc{border:2px solid #047857;border-radius:16px;padding:12px;text-align:center;background:linear-gradient(180deg,#f0fdf4,#fff)}#dbxRS .dc svg{margin:8px auto;display:block;border:1px solid #e2e8f0;border-radius:10px}
+#dbxRST{position:fixed;top:12px;left:50%;transform:translate(-50%,-160%);z-index:9996;max-width:400px;width:calc(100% - 24px);background:#071120;color:#fff;border:1px solid #d4af37;border-radius:16px;padding:11px 13px;font-size:12px;line-height:1.7;box-shadow:0 12px 28px rgba(0,0,0,.4);transition:transform .45s;cursor:pointer}#dbxRST.on{transform:translate(-50%,0)}`;document.head.appendChild(st);
+const card=document.createElement('section');card.className='clean-card';card.id='dbxRS';const stash=$('dbxStash');(stash||scr).appendChild(card);
+let tab='svc',flt='all',q='',cur=null,pend={},msg='',lastVer=null;
+const hd=()=>`<div class="rt">${[['svc','🏠 الخدمات'],['mine','📂 طلباتي'],['ver','🔎 تحقق']].map(([k,t])=>`<button class="${tab===k?'on':''}" onclick="dbxRSc.tab('${k}')">${t}</button>`).join('')}</div>`;
+function cls(c){const k=CL[c];return `<span class="tg" style="background:${k[2]};color:${k[3]}">${k[0]} ${k[1]}</span>`;}
+function vList(){let l=RS0.filter(s=>(flt==='all'||s.c===flt)&&(!q||(s.n+PR[s.m].name+PR[s.m].depts[s.d].name).indexOf(q)>-1));
+ const byM={};l.forEach(s=>(byM[s.m]=byM[s.m]||[]).push(s));
+ return `<div class="nt k">أنجز معاملتك من البيت: قدّم، ارفع المستندات، ادفع، وتابع. تصلك الوثيقة الرقمية وعليها رمز QR يتحقق منه أي طرف. الخدمات الصفراء تحتاج زيارة قصيرة واحدة فقط، والحمراء حضورية بحكم القانون.</div>
+ <input placeholder="🔍 ابحث عن خدمة أو وزارة" value="${esc(q)}" oninput="dbxRSc.q(this.value)"><div class="ch">${[['all','الكل'],['A','🟢 عن بعد'],['B','🟡 مع زيارة'],['C','🔴 حضورية']].map(([k,t])=>`<button class="${flt===k?'on':''}" onclick="dbxRSc.flt('${k}')">${t}</button>`).join('')}</div>`+
+ (Object.keys(byM).length?Object.entries(byM).map(([m,ss])=>`<div style="font-weight:900;font-size:12px;margin:10px 0 2px;color:#0f2a4a">${esc(PR[m].name)}</div>`+ss.map(s=>`<div class="rc" onclick="dbxRSc.open('${s.id}')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(s.n)}</b>${cls(s.c)}</div><div style="color:#64748b;margin-top:3px">${esc(PR[s.m].depts[s.d].name)}${s.c!=='C'?' · الرسم '+(s.fee?M(s.fee)+' د.ع':'مجاني'):''}</div></div>`).join('')).join(''):'<div class="nt">لا توجد خدمات مطابقة.</div>');}
+function vDet(){const s=SV(cur),p=myPh();if(!s)return '';const files=pend[cur]||[];
+ if(s.c==='C')return `<button class="rb s" onclick="dbxRSc.back()">← رجوع</button><div class="rc"><b>${esc(s.n)}</b><div style="margin:6px 0">${cls('C')}</div><div class="nt e">هذه الخدمة تتطلب حضور صاحب الشأن شخصياً بحكم القانون ولا تُنجز عن بعد. احجز موعداً بالدائرة من «الدليل ← ${esc(PR[s.m].name)}» لتقليل وقت الانتظار.</div></div>`;
+ const ready=s.docs.every((d,i)=>files[i]);
+ return `<button class="rb s" onclick="dbxRSc.back()">← رجوع</button><div class="rc"><b style="font-size:13px">${esc(s.n)}</b><div style="margin:6px 0">${cls(s.c)}</div><div style="color:#475569">${esc(PR[s.m].name)} — ${esc(PR[s.m].depts[s.d].name)}</div>
+ <div style="margin-top:8px"><b>المخرج:</b> ${esc(s.out)}${s.c==='B'?'<div class="nt">بعد اعتماد طلبك تحدَّد لك زيارة قصيرة واحدة (بصمة أو استلام الأصل)، وتبقى بقية الإجراءات من البيت.</div>':''}</div>
+ <div style="margin-top:8px"><b>المستندات المطلوبة (${s.docs.length}):</b>${s.docs.map((d,i)=>`<div class="dd"><span>${files[i]?'✅':'⬜'} ${esc(d)}${files[i]?`<br><small style="color:#64748b">${esc(files[i])}</small>`:''}</span><label class="rb s" style="cursor:pointer">${files[i]?'تغيير':'اختر ملفاً'}<input type="file" style="display:none" onchange="dbxRSc.file('${cur}',${i},this)"></label></div>`).join('')}</div>
+ <div class="nt">ملاحظة العرض: اختيار الملف محاكاة ولا يُرفع شيء لأي خادم. المستندات المطلوبة تقديرية، وتُعتمد قائمة الدائرة الرسمية.</div>
+ <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" id="rsDl" style="width:auto;margin:0">توصيل الوثيقة بالبريد (+5,000 د.ع)</label>
+ <div style="margin:8px 0">الرسم: <b>${s.fee?M(s.fee)+' د.ع':'مجاني'}</b> · الدفع من رصيد دوبسار (محاكاة)</div>${p.ok?'':'<div class="nt e">رقم هاتفك غير موثّق. لا تُقبل معاملة بلا هاتف موثّق.</div>'}${msg?`<div class="nt e">${esc(msg)}</div>`:''}
+ <button class="rb g" style="width:100%" ${ready&&p.ok?'':'disabled style="width:100%;opacity:.5"'} onclick="dbxRSc.submit('${s.id}')">${ready?'تقديم الطلب ودفع الرسم':'أرفق كل المستندات للتقديم'}</button></div>`;}
+function docCard(r){const dc=r.doc,pl='DUBSAR|'+dc.serial+'|'+dc.code;return `<div class="dc"><b style="color:#047857">✔ وثيقة رقمية صادرة</b><div style="font-size:15px;font-weight:900;margin:4px 0">${esc(dc.out)}</div><div style="font-size:11px;color:#475569">${esc(PR[r.m].name)} — ${esc(PR[r.m].depts[r.d].name)}</div>${qrSvg(pl,150)}<div style="font-size:12px"><b>الرقم:</b> <span dir="ltr">${esc(dc.serial)}</span><br><b>رمز التحقق:</b> <span dir="ltr">${esc(dc.code)}</span><br><small style="color:#64748b">أُصدرت ${fmt(dc.t)}${dc.rev?'<br><b style="color:#b91c1c">⛔ سُحبت: '+esc(dc.rev)+'</b>':''}</small></div></div>`;}
+function vMine(){const rs=DB().reqs.filter(r=>r.ph===myPh().n).slice().reverse(),demo=window.DBX_CITIZEN_ONLY;
+ return (rs.length?rs.map(r=>{const s=SV(r.sid),t=STN[r.st]||['','#e2e8f0','#334155'];const bad=r.docs.filter(d=>d.ok===false);
+ return `<div class="rc"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(r.id)} — ${esc(s.n)}</b><span class="tg" style="background:${t[1]};color:${t[2]}">${t[0]}</span></div><div style="color:#64748b;margin-top:2px">${esc(PR[r.m].depts[r.d].name)} · ${cls(s.c)}</div>
+ ${r.st==='needdocs'?`<div class="nt">مطلوب استكمال:${bad.map(d=>'<br>• '+esc(d.n)+' — '+esc(d.note)).join('')}</div>${bad.map(d=>{const i=r.docs.indexOf(d);return `<div class="dd"><span>${esc(d.n)}</span><label class="rb s" style="cursor:pointer">${(pend['re'+r.id]||[])[i]?'✅ '+esc(pend['re'+r.id][i]):'اختر ملفاً'}<input type="file" style="display:none" onchange="dbxRSc.refile('${r.id}',${i},this)"></label></div>`}).join('')}<button class="rb g" style="margin-top:6px" onclick="dbxRSc.resend('${r.id}')">إعادة الإرسال</button>`:''}
+ ${r.st==='visit'&&r.visit?`<div class="nt k">📍 زيارتك: <b>${esc(r.visit)}</b> في ${esc(PR[r.m].depts[r.d].name)}. أحضر الهوية الأصلية.</div>`:''}${r.st==='rej'?`<div class="nt e">${esc(r.h[r.h.length-1][1])}</div>`:''}${r.st==='issued'&&r.doc?docCard(r):''}
+ ${demo&&r.st!=='issued'&&r.st!=='rej'?`<button class="rb s" style="margin-top:6px" onclick="dbxRSc.sim('${r.id}')">🧪 محاكاة: الموظف يعالج الطلب</button>`:''}
+ <div style="font-size:10.5px;color:#64748b;border-top:1px dashed #e2e8f0;margin-top:6px;padding-top:5px">${r.h.slice(-4).map(h=>'• '+fmt(h[0])+' — '+esc(h[1])).join('<br>')}</div></div>`}).join(''):'<div class="nt" style="background:#f1f5f9;color:#475569">لا توجد طلبات بعد. قدّم أول خدمة من تبويب «الخدمات».</div>');}
+function vVer(){let o='';if(lastVer){o=lastVer.ok?`<div class="nt k"><b>✔ ${esc(lastVer.t)}</b><br>${esc(lastVer.s.out)} — ${esc(PR[lastVer.q.m].name)}<br>أُصدرت ${fmt(lastVer.q.doc.t)}</div>`:`<div class="nt e"><b>✖ ${esc(lastVer.t)}</b></div>`;}
+ return `<div class="rc"><b>🔎 تحقق من وثيقة</b><div style="color:#64748b;font-size:11px;margin:3px 0 6px">يستطيع أي جهة (مصرف، شركة، دائرة) التحقق من الوثيقة بإدخال رقمها ورمزها أو بمسح رمز QR بالكاميرا.</div><input id="rsVs" placeholder="رقم الوثيقة (DBX-2026-…)" dir="ltr"><input id="rsVc" placeholder="رمز التحقق" dir="ltr"><button class="rb" onclick="dbxRSc.verify()">تحقق</button>${o}</div>`;}
+function render(){card.innerHTML=hd()+(tab==='svc'?(cur?vDet():vList()):tab==='mine'?vMine():vVer());}
+window.dbxRSc={
+ open(id){cur=id;msg='';render();},back(){cur=null;msg='';render();},tab(k){tab=k;cur=null;render();},flt(k){flt=k;render();},
+ q(v){q=v;const p=document.activeElement&&document.activeElement.selectionStart;render();const i=card.querySelector('input[oninput]');if(i){i.focus();try{i.setSelectionRange(p,p)}catch(e){}}},
+ file(id,i,el){pend[id]=pend[id]||[];pend[id][i]=el.files&&el.files[0]?el.files[0].name:'ملف';render();},
+ refile(id,i,el){pend['re'+id]=pend['re'+id]||[];pend['re'+id][i]=el.files&&el.files[0]?el.files[0].name:'ملف';render();},
+ submit(id){const s=SV(id),f=pend[id]||[];if(!s.docs.every((d,i)=>f[i])){msg='أرفق كل المستندات.';render();return;}if(!myPh().ok){msg='لا معاملة بلا هاتف موثّق.';render();return;}const r=api.submit(id,f,($('rsDl')||{}).checked);pend[id]=[];cur=null;tab='mine';msg='';render();toast('✔ قُدّم طلبك '+r.id+' وسُدّد الرسم. ستصلك إشعارات عند كل مرحلة.');},
+ resend(id){const f=pend['re'+id]||[];const r=DB().reqs.find(z=>z.id===id);if(!r||!r.docs.every((d,i)=>d.ok!==false||f[i]))return;api.reup(id,f);pend['re'+id]=[];render();},
+ verify(){lastVer=api.check($('rsVs').value||'',$('rsVc').value||'');render();},
+ sim(id){const r=DB().reqs.find(z=>z.id===id),s=SV(r.sid);api.upd(id,(q)=>{if(q.st==='new'||q.st==='needdocs'){q.docs.forEach(d=>{d.ok=true});q.st='review';q.h.push([Date.now(),'دقّق الموظف المستندات وأحال الطلب للمدير (محاكاة)']);}else if(q.st==='review'){q.st='approved';q.h.push([Date.now(),'اعتمد المدير الطلب (محاكاة)']);}else if(q.st==='approved'){if(s.c==='B'){q.st='visit';q.visit=SLOTS[1];q.h.push([Date.now(),'حُدّد موعد الزيارة: '+q.visit+' (محاكاة)']);}else{api.issue(id);}}else if(q.st==='visit'){api.issue(id);}});render();},
+ openPanel(t){tab=t||'svc';cur=null;render();dbxPanel.open(card,'🏠 خدمات من البيت');}
+};
+window.dbxRS.openPanel=window.dbxRSc.openPanel;window.dbxRS.verifyPanel=function(){window.dbxRSc.openPanel('ver');};
+function toast(t){let e=$('dbxRST');if(!e){e=document.createElement('div');e.id='dbxRST';e.onclick=()=>e.classList.remove('on');document.body.appendChild(e);}e.innerHTML='🔔 '+t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),7000);}
+/* ---------- tiles in Services + status notifications ---------- */
+const sv=$('servicesCard');if(sv){const g=document.createElement('div');g.className='dbx-gh';g.textContent='🏠 من البيت بدون مراجعة';const gr=document.createElement('div');gr.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px';
+ const tl=(ic,t,s,fn)=>{const b=document.createElement('button');b.type='button';b.className='dbx-tile';b.innerHTML='<i>'+ic+'</i><b>'+t+'</b><small>'+s+'</small>';b.setAttribute('onclick',fn);return b;};
+ gr.appendChild(tl('🏠','خدمات من البيت','أنجز معاملتك بدون زيارة','dbxRS.openPanel(\'svc\')'));gr.appendChild(tl('🔎','تحقق من وثيقة','برقمها أو رمز QR','dbxRS.verifyPanel()'));
+ const first=sv.querySelector('.dbx-gh');if(first){sv.insertBefore(g,first);sv.insertBefore(gr,first);}else{sv.appendChild(g);sv.appendChild(gr);}}
+function poll(){const rs=DB().reqs.filter(r=>r.ph===myPh().n),sn=L('dbx_rs_seen',null);if(sn===null){const m={};rs.forEach(r=>m[r.id]=r.h.length);S('dbx_rs_seen',m);return;}
+ let last='',ch=0;rs.forEach(r=>{const n=r.h.length;if(sn[r.id]==null)sn[r.id]=1;if(n>sn[r.id]&&scr.classList.contains('active')){sn[r.id]=n;last=r.id+': '+r.h[n-1][1];ch=1;}});if(ch){S('dbx_rs_seen',sn);toast(last);if($('dbxPanel')&&$('dbxPanel').classList.contains('on')&&card.parentNode.id==='dbxPB')render();}}
+setInterval(poll,1500);window.addEventListener('storage',poll);
+/* my requests also inside Tools > معاملاتي */
+}catch(e){console.error('addon39',e)}})();
+</script>
+
+<script>
+/* DUBSAR-ADDON41c: citizen-side view of inter-department correspondence (reads dbx_xr). */
+(function(){try{
+if(window.dbxXRCit)return;
+const PR=ministerialProfiles,L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=(m,d)=>PR[m].name.replace('وزارة ','')+' — '+PR[m].depts[d].name;
+const ST={wait:['قيد الإرسال','#92400e'],sent:['بانتظار الرد','#1e40af'],proc:['بانتظار الرد','#075985'],needinfo:['بانتظار الرد','#92400e'],pend2:['قيد الاعتماد','#92400e'],replied:['تم الرد','#166534'],closed:['اكتمل','#334155'],rejected:['رُفضت','#991b1b']};
+const code=r=>'DBX-'+((r.id.split('-')[1]*7919+r.sentAt%9973)%100000).toString().padStart(5,'0');
+window.dbxXRCit=function(rid){return (L('dbx_xr',{req:[]}).req||[]).filter(r=>r.ref===rid&&r.st!=='cancel').map(r=>{const s=ST[r.st]||['',''];return `<div style="background:#f8fafc;border-radius:10px;padding:6px 8px;margin-top:6px;font-size:11px">📨 استعلام من «${esc(nm(r.t.m,r.t.d))}» — <b style="color:${s[1]}">${s[0]}</b>${r.visit?`<br><b style="color:#b45309">⚠️ يتطلب حضورك: ${esc(r.visit)}</b>`:''}${r.reply&&r.reply.doc&&r.st!=='pend2'?`<br>📎 ${esc(r.reply.doc)} · رمز التحقق ${code(r)}`:''}</div>`}).join('');};
+}catch(e){console.error('addon41c',e)}})();
 </script>
 
 </body>
