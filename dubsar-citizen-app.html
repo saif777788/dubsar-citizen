@@ -5472,7 +5472,7 @@ if(!svc||!st||!window.dbxPanel)return;
 // 1) services tiles regrouped logically
 const tiles={};svc.querySelectorAll('.dbx-tile').forEach(t=>{const b=t.querySelector('b');if(b)tiles[b.textContent.trim()]=t;});
 if(tiles['نتائج وزارة التربية'])tiles['نتائج وزارة التربية'].remove();
-const GR=[['🩺 الصحة والتعليم',['صحتي','جامعتي','المدارس']],['💼 العمل والمعيشة',['وظيفتي','تقاعدي','تمويني']],['⚖️ العدل والمرور والسفر',['مروري','توثيقي','عقاري','بوابة المحاكم الموحدة','رحلتي']],['💳 الحجز والدفع والأجهزة',['الحجز الذهبي','الدفع النقدي','نقل الجهاز','مستحقاتي']]];
+const GR=[['🩺 الصحة والتعليم',['صحتي','جامعتي','المدارس']],['💼 العمل والمعيشة',['وظيفتي','تقاعدي','تمويني']],['🚗 المركبات والسفر والأجهزة',['مروري','رحلتي','نقل الجهاز']],['⚖️ العدل والعقار',['توثيقي','عقاري','بوابة المحاكم الموحدة']],['💳 المال والدفع والحجز',['مستحقاتي','الدفع النقدي','الحجز الذهبي']]];
 const old=[...svc.children];const h3=svc.querySelector('h3'),sub=h3&&h3.nextElementSibling;
 const gold=[...svc.querySelectorAll('button.btn')].find(b=>/تذاكري/.test(b.textContent));
 svc.querySelectorAll('.dbx-gh').forEach(e=>e.nextElementSibling&&e.nextElementSibling.remove());svc.querySelectorAll('.dbx-gh').forEach(e=>e.remove());
@@ -5697,10 +5697,6 @@ window.dbxRSc={
 window.dbxRS.openPanel=window.dbxRSc.openPanel;window.dbxRS.verifyPanel=function(){window.dbxRSc.openPanel('ver');};
 function toast(t){let e=$('dbxRST');if(!e){e=document.createElement('div');e.id='dbxRST';e.onclick=()=>e.classList.remove('on');document.body.appendChild(e);}e.innerHTML='🔔 '+t;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),7000);}
 /* ---------- tiles in Services + status notifications ---------- */
-const sv=$('servicesCard');if(sv){const g=document.createElement('div');g.className='dbx-gh';g.textContent='🏠 من البيت بدون مراجعة';const gr=document.createElement('div');gr.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px';
- const tl=(ic,t,s,fn)=>{const b=document.createElement('button');b.type='button';b.className='dbx-tile';b.innerHTML='<i>'+ic+'</i><b>'+t+'</b><small>'+s+'</small>';b.setAttribute('onclick',fn);return b;};
- gr.appendChild(tl('🏠','خدمات من البيت','أنجز معاملتك بدون زيارة','dbxRS.openPanel(\'svc\')'));gr.appendChild(tl('🔎','تحقق من وثيقة','برقمها أو رمز QR','dbxRS.verifyPanel()'));
- const first=sv.querySelector('.dbx-gh');if(first){sv.insertBefore(g,first);sv.insertBefore(gr,first);}else{sv.appendChild(g);sv.appendChild(gr);}}
 function poll(){const rs=DB().reqs.filter(r=>r.ph===myPh().n),sn=L('dbx_rs_seen',null);if(sn===null){const m={};rs.forEach(r=>m[r.id]=r.h.length);S('dbx_rs_seen',m);return;}
  let last='',ch=0;rs.forEach(r=>{const n=r.h.length;if(sn[r.id]==null)sn[r.id]=1;if(n>sn[r.id]&&scr.classList.contains('active')){sn[r.id]=n;last=r.id+': '+r.h[n-1][1];ch=1;}});if(ch){S('dbx_rs_seen',sn);toast(last);if($('dbxPanel')&&$('dbxPanel').classList.contains('on')&&card.parentNode.id==='dbxPB')render();}}
 setInterval(poll,1500);window.addEventListener('storage',poll);
